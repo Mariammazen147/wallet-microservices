@@ -42,7 +42,7 @@ public class Wallet {
      * source of truth and LedgerVerificationService checks the two always agree.
      */
     @Column(nullable = false, precision = 19, scale = 2)
-    private BigDecimal balance = BigDecimal.ZERO;
+    private BigDecimal balance = new BigDecimal("0.00");
 
     /**
      * Optimistic locking: Hibernate adds "WHERE version = ?" to every UPDATE. If two requests

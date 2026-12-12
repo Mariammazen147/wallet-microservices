@@ -38,7 +38,7 @@ class DailyLimitCheckerTest {
     @BeforeEach
     void setUp() {
         TransferProperties properties = new TransferProperties(ZoneId.of("Africa/Cairo"),
-                Map.of(CurrencyCode.EGP, Map.of(KycLevel.UNVERIFIED, new BigDecimal("5000.00"),
+                Map.of(CurrencyCode.EGP, Map.of(KycLevel.UNVERIFIED, new BigDecimal("5000.0"), // YAML numbers may lose trailing zeros
                         KycLevel.VERIFIED, new BigDecimal("60000.00"))),
                 Duration.ofMinutes(1));
         // 22:30 UTC on 15 Jan = 00:30 on 16 Jan in Cairo (UTC+2 in winter)
@@ -60,7 +60,7 @@ class DailyLimitCheckerTest {
 
         assertThatThrownBy(() -> checker.check(1L, KycLevel.UNVERIFIED, CurrencyCode.EGP, new BigDecimal("1000.01")))
                 .isInstanceOf(DailyLimitExceededException.class)
-                .hasMessageContaining("5000.00");
+                .hasMessage("Daily limit of 5000.00 EGP exceeded (already sent today: 4000.00 EGP)");
     }
 
     @Test
