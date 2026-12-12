@@ -19,6 +19,7 @@
     <description>Digital wallet built as Spring Boot microservices</description>
 
     <modules>
+        <module>api-gateway</module>
         <module>user-service</module>
         <module>wallet-service</module>
         <module>transfer-service</module>

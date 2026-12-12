@@ -1,0 +1,49 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: user-service
+              uri: ${USER_SERVICE_URL:http://localhost:8081}
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+            - id: wallet-service
+              uri: ${WALLET_SERVICE_URL:http://localhost:8082}
+              predicates:
+                - Path=/api/wallets/**
+            - id: transfer-service
+              uri: ${TRANSFER_SERVICE_URL:http://localhost:8083}
+              predicates:
+                - Path=/api/transfers/**
+            - id: notification-service
+              uri: ${NOTIFICATION_SERVICE_URL:http://localhost:8084}
+              predicates:
+                - Path=/api/notifications/**
+          # Note: there is deliberately no route to /internal/** (service-to-service only)
+
+app:
+  jwt:
+    # Must match user-service's secret. Override JWT_SECRET in every real environment.
+    secret: ${JWT_SECRET:change-me-this-is-a-dev-only-secret-of-at-least-32-bytes}
+    # Global filters only run for routed requests, so actuator endpoints are not affected
+    public-paths:
+      - /api/auth/
+  rate-limit:
+    capacity: ${RATE_LIMIT_CAPACITY:20}
+    refill-per-second: ${RATE_LIMIT_REFILL_PER_SECOND:10}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
