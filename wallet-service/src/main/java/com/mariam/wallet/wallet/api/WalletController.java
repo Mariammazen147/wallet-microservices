@@ -13,7 +13,6 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,7 +27,6 @@ import java.util.List;
 
 /** Customer-facing wallet API. The user id comes from the gateway (X-User-Id), never from the body. */
 @RestController
-@Validated
 @RequestMapping("/api/wallets")
 @Tag(name = "Wallets", description = "Wallets of the logged-in user")
 public class WalletController {
@@ -66,17 +64,17 @@ public class WalletController {
     @PostMapping("/{currency}/top-up")
     @Operation(summary = "Add money to a wallet (optional Idempotency-Key makes retries safe)")
     public WalletResponse topUp(@RequestHeader(USER_ID_HEADER) Long userId, @PathVariable CurrencyCode currency,
-                                @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) @Size(max = 64) String key,
+                                @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) @Size(max = 64) String idempotencyKey,
                                 @Valid @RequestBody AmountRequest request) {
-        return walletService.topUp(userId, currency, request.amount(), key);
+        return walletService.topUp(userId, currency, request.amount(), idempotencyKey);
     }
 
     @PostMapping("/{currency}/withdraw")
     @Operation(summary = "Take money out of a wallet (fails with 422 on insufficient funds)")
     public WalletResponse withdraw(@RequestHeader(USER_ID_HEADER) Long userId, @PathVariable CurrencyCode currency,
-                                   @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) @Size(max = 64) String key,
+                                   @RequestHeader(value = IDEMPOTENCY_KEY_HEADER, required = false) @Size(max = 64) String idempotencyKey,
                                    @Valid @RequestBody AmountRequest request) {
-        return walletService.withdraw(userId, currency, request.amount(), key);
+        return walletService.withdraw(userId, currency, request.amount(), idempotencyKey);
     }
 
     @GetMapping("/{currency}/statement")

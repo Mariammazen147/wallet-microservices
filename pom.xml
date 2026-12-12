@@ -21,6 +21,7 @@
     <modules>
         <module>user-service</module>
         <module>wallet-service</module>
+        <module>transfer-service</module>
     </modules>
 
     <properties>

@@ -1,0 +1,61 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: transfer-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/transfer_db}
+    username: ${DB_USERNAME:wallet}
+    password: ${DB_PASSWORD:wallet}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      properties:
+        # Consumers have their own event class, so don't send Java class names in headers
+        spring.json.add.type.headers: false
+  http:
+    client:
+      connect-timeout: 2s
+      read-timeout: 5s
+
+app:
+  wallet-service:
+    url: ${WALLET_SERVICE_URL:http://localhost:8082}
+  kafka:
+    transfer-events-topic: transfer-events
+  transfer:
+    timezone: Africa/Cairo
+    recover-after: PT1M
+    recovery-interval: PT30S
+    # Maximum a user can send per day, by currency and KYC level
+    daily-limits:
+      EGP:
+        UNVERIFIED: 5000.00
+        VERIFIED: 60000.00
+      USD:
+        UNVERIFIED: 100.00
+        VERIFIED: 2000.00
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
