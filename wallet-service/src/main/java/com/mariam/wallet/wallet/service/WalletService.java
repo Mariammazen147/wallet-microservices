@@ -74,7 +74,7 @@ public class WalletService {
         return inTransaction(() -> WalletResponse.from(userWallet(userId, currency)));
     }
 
-    /** Money comes in from outside (bank card, Fawry outlet...): CASH is debited, the user is credited. */
+    /** Money comes in from outside (bank card, cash-in outlet...): CASH is debited, the user is credited. */
     public WalletResponse topUp(Long userId, CurrencyCode currency, BigDecimal amount, String idempotencyKey) {
         String reference = customerReference("TOPUP", userId, idempotencyKey);
         return withRetry(() -> {
